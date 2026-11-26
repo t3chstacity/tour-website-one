@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TerraVista — Global Stays, Tours & Price Comparison</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Fraunces -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Fraunces"', 'serif'],
+          },
+          colors: {
+            brand: {
+              teal: '#0F4C5C',
+              tealDark: '#093440',
+              terracotta: '#E36414',
+              terracottaHover: '#C8530C',
+              sand: '#FAF8F5',
+              sandDark: '#F1ECE4',
+              ink: '#1E242B'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom scrollbar & subtle utility refinements */
+    body {
+      background-color: #FAF8F5;
+      color: #1E242B;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, rgba(9, 52, 64, 0.86) 0%, rgba(15, 76, 92, 0.72) 55%, rgba(227, 100, 20, 0.55) 100%);
+    }
+    .card-hover {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 30px -10px rgba(15, 76, 92, 0.14);
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== STICKY NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-18 py-3">
+        <!-- Brand Logo -->
+        <button onclick="navigateTo('explore')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-brand-teal flex items-center justify-center text-white shadow-md group-hover:bg-brand-terracotta transition-colors">
+            <i class="fa-solid fa-compass text-xl"></i>
+          </div>
+          <div>
+            <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-brand-teal block leading-none">TerraVista</span>
+            <span class="text-[11px] font-medium text-stone-500 tracking-wider uppercase">Stays • Tours • Compare</span>
+          </div>
+        </button>
+
+        <!-- Primary Navigation Links (Desktop) -->
+        <nav class="hidden md:flex items-center gap-1 bg-stone-100/90 p-1 rounded-full border border-stone-200/70">
+          <button id="nav-explore" onclick="navigateTo('explore')" class="nav-pill px-4 py-2 rounded-full text-sm font-semibold transition-all bg-white text-brand-teal shadow-sm">
+            <i class="fa-solid fa-globe mr-1.5"></i>Explore Stays
+          </button>
+          <button id="nav-tours" onclick="navigateTo('tours')" class="nav-pill px-4 py-2 rounded-full text-sm font-semibold text-stone-600 hover:text-brand-teal transition-all">
+            <i class="fa-solid fa-route mr-1.5"></i>Global Tours
+          </button>
+          <button id="nav-booking" onclick="navigateTo('booking')" class="nav-pill px-4 py-2 rounded-full text-sm font-semibold text-stone-600 hover:text-brand-teal transition-all">
+            <i class="fa-solid fa-calendar-check mr-1.5"></i>Book & Inquire
+          </button>
+        </nav>
+
+        <!-- Right Controls: Currency, Wishlist, CTA -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Currency Switcher -->
+          <div class="relative">
+            <select id="currency-select" onchange="changeCurrency(this.value)" aria-label="Select Currency"
+              class="appearance-none bg-stone-100 hover:bg-stone-200/70 text-stone-800 text-xs sm:text-sm font-semibold py-2 pl-3 pr-7 rounded-xl border border-stone-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-teal">
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="KES">KES (KSh)</option>
+            </select>
+            <i class="fa-solid fa-chevron-down text-[10px] text-stone-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+
+          <!-- Wishlist Button -->
+          <button onclick="toggleWishlistDrawer(true)" class="relative p-2.5 rounded-xl bg-stone-100 hover:bg-stone-200/70 text-stone-700 transition-colors" aria-label="Saved Wishlist">
+            <i class="fa-regular fa-heart text-lg"></i>
+            <span id="wishlist-badge" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-brand-terracotta text-white text-[11px] font-bold flex items-center justify-center shadow">0</span>
+          </button>
+
+          <!-- Primary CTA Button -->
+          <button onclick="navigateTo('booking')" class="hidden sm:inline-flex items-center gap-2 bg-brand-terracotta hover:bg-brand-terracottaHover text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all">
+            <span>Plan Your Trip</span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
+
+          <!-- Mobile Menu Button -->
+          <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-stone-100 text-stone-700 hover:bg-stone-200" aria-label="Open Menu">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Navigation -->
+      <div id="mobile-menu" class="hidden md:hidden pb-4 pt-2 border-t border-stone-100 space-y-2">
+        <button onclick="navigateTo('explore'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-brand-teal bg-stone-100">
+          <i class="fa-solid fa-globe mr-2"></i>Explore Stays & Price Compare
+        </button>
+        <button onclick="navigateTo('tours'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-stone-100">
+          <i class="fa-solid fa-route mr-2"></i>Global Guided Tours
+        </button>
+        <button onclick="navigateTo('booking'); toggleMobileMenu()" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-terracotta">
+          <i class="fa-solid fa-calendar-check mr-2"></i>International Booking & Contact Page
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-grow">
+
+    <!-- ========================================================== -->
+    <!-- VIEW 1 & 2: EXPLORE STAYS & GLOBAL TOURS (AGGREGATOR VIEW) -->
+    <!-- ========================================================== -->
+    <section id="view-explore" class="block">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden bg-brand-tealDark">
+        <img
+          src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80"
+          onerror="this.src='https://placehold.co/1920x700/0F4C5C/FFFFFF?text=Explore+The+World+with+TerraVista'"
+          alt="International coastal paradise destination"
+          class="absolute inset-0 w-full h-full object-cover opacity-55"
+        />
+        <div class="hero-gradient relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 sm:pt-16 sm:pb-24">
+          <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs font-semibold mb-4">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+              Comparing 120+ Global Booking Sites & Direct Tour Operators
+            </div>
+            <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight tracking-tight">
+              Compare global stays & bespoke tours in one search.
+            </h1>
+            <p class="mt-4 text-base sm:text-lg text-stone-100/90 max-w-2xl leading-relaxed">
+              From Kenyan safari lodges and Swiss alpine chalets to Kyoto ryokans and Amalfi villas—find the lowest rate across Booking.com, Airbnb, Expedia, and direct local hosts.
+            </p>
+          </div>
+
+          <!-- Aggregator Multi-Field Search Bar -->
+          <div class="mt-8 bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-2xl border border-stone-200/80">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+              <!-- Destination / Country -->
+              <div class="lg:col-span-4 bg-stone-50 hover:bg-stone-100/80 transition-colors rounded-2xl px-4 py-3 border border-stone-200/70">
+                <label for="search-destination" class="block text-[11px] font-bold uppercase tracking-wider text-brand-teal mb-1">
+                  <i class="fa-solid fa-location-dot mr-1"></i>Destination / Country
+                </label>
+                <select id="search-destination" onchange="applyFilters()" class="w-full bg-transparent text-sm font-semibold text-stone-800 focus:outline-none cursor-pointer">
+                  <option value="ALL">All International Destinations</option>
+                  <option value="Kenya">Kenya (Maasai Mara & Diani)</option>
+                  <option value="Japan">Japan (Kyoto & Mount Fuji)</option>
+                  <option value="Italy">Italy (Amalfi Coast & Tuscany)</option>
+                  <option value="Switzerland">Switzerland (Zermatt & Alps)</option>
+                  <option value="Maldives">Maldives (Baa Atoll)</option>
+                  <option value="Costa Rica">Costa Rica (Arenal & Guanacaste)</option>
+                  <option value="Morocco">Morocco (Marrakech & Sahara)</option>
+                  <option value="Iceland">Iceland (Reykjavik & South Coast)</option>
+                </select>
+              </div>
+
+              <!-- Check-in Date -->
+              <div class="lg:col-span-3 bg-stone-50 hover:bg-stone-100/80 transition-colors rounded-2xl px-4 py-3 border border-stone-200/70">
+                <label for="search-checkin" class="block text-[11px] font-bold uppercase tracking-wider text-brand-teal mb-1">
+                  <i class="fa-regular fa-calendar mr-1"></i>Check-in / Start Date
+                </label>
+                <input type="date" id="search-checkin" class="w-full bg-transparent text-sm font-semibold text-stone-800 focus:outline-none" />
+              </div>
+
+              <!-- Guests -->
+              <div class="lg:col-span-3 bg-stone-50 hover:bg-stone-100/80 transition-colors rounded-2xl px-4 py-3 border border-stone-200/70">
+                <label for="search-guests" class="block text-[11px] font-bold uppercase tracking-wider text-brand-teal mb-1">
+                  <i class="fa-solid fa-user-group mr-1"></i>Travelers
+                </label>
+                <select id="search-guests" onchange="applyFilters()" class="w-full bg-transparent text-sm font-semibold text-stone-800 focus:outline-none cursor-pointer">
+                  <option value="1">1 Adult</option>
+                  <option value="2" selected>2 Adults • 1 Room</option>
+                  <option value="4">4 Guests • Family / Group</option>
+                  <option value="6">6+ Guests • Private Villa/Tour</option>
+                </select>
+              </div>
+
+              <!-- Search Action Button -->
+              <div class="lg:col-span-2">
+                <button onclick="applyFilters(); scrollToResults()" class="w-full h-full min-h-[58px] bg-brand-terracotta hover:bg-brand-terracottaHover text-white font-bold text-sm sm:text-base rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 px-5 py-3.5">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <span>Compare</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Partner Trust Strip -->
+            <div class="mt-3 pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-stone-500">
+              <span class="font-medium">We compare real-time prices from:</span>
+              <div class="flex flex-wrap items-center gap-4 font-bold text-stone-600">
+                <span><i class="fa-solid fa-check-circle text-emerald-600 mr-1"></i>Booking.com</span>
+                <span><i class="fa-solid fa-check-circle text-emerald-600 mr-1"></i>Airbnb</span>
+                <span><i class="fa-solid fa-check-circle text-emerald-600 mr-1"></i>Expedia</span>
+                <span><i class="fa-solid fa-check-circle text-emerald-600 mr-1"></i>Direct Local Hosts</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills & Sort Controls -->
+      <div id="results-anchor" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-stone-200">
+          <!-- Category Tabs -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-tabs">
+            <button data-cat="ALL" onclick="selectCategory('ALL')" class="cat-btn active shrink-0 px-4 py-2.5 rounded-full text-sm font-semibold bg-brand-teal text-white shadow-sm transition-all">
+              <i class="fa-solid fa-border-all mr-1.5"></i>All Stays & Tours
+            </button>
+            <button data-cat="Safari Lodges" onclick="selectCategory('Safari Lodges')" class="cat-btn shrink-0 px-4 py-2.5 rounded-full text-sm font-semibold bg-white text-stone-700 border border-stone-200 hover:border-brand-teal transition-all">
+              <i class="fa-solid fa-binoculars mr-1.5"></i>Safari Lodges
+            </button>
+            <button data-cat="Luxury Villas" onclick="selectCategory('Luxury Villas')" class="cat-btn shrink-0 px-4 py-2.5 rounded-full text-sm font-semibold bg-white text-stone-700 border border-stone-200 hover:border-brand-teal transition-all">
+              <i class="fa-solid fa-umbrella-beach mr-1.5"></i>Luxury Villas
+            </button>
+            <button data-cat="Boutique Hotels" onclick="selectCategory('Boutique Hotels')" class="cat-btn shrink-0 px-4 py-2.5 rounded-full text-sm font-semibold bg-white text-stone-700 border border-stone-200 hover:border-brand-teal transition-all">
+              <i class="fa-solid fa-hotel mr-1.5"></i>Boutique Hotels
+            </button>
+            <button data-cat="Guided Tours" onclick="selectCategory('Guided Tours')" class="cat-btn shrink-0 px-4 py-2.5 rounded-full text-sm font-semibold bg-white text-stone-700 border border-stone-200 hover:border-brand-teal transition-all">
+              <i class="fa-solid fa-map-location-dot mr-1.5"></i>Guided Tours
+            </button>
+            <button data-cat="Cozy Cabins" onclick="selectCategory('Cozy Cabins')" class="cat-btn shrink-0 px-4 py-2.5 rounded-full text-sm font-semibold bg-white text-stone-700 border border-stone-200 hover:border-brand-teal transition-all">
+              <i class="fa-solid fa-mountain-sun mr-1.5"></i>Cozy Cabins
+            </button>
+          </div>
+
+          <!-- Results Count & Sort Dropdown -->
+          <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+            <span id="results-count" class="text-sm font-medium text-stone-600">Showing 8 stays & tours</span>
+            <select id="sort-select" onchange="applyFilters()" aria-label="Sort listings"
+              class="bg-white border border-stone-200 rounded-xl px-3.5 py-2 text-sm font-semibold text-stone-700 focus:outline-none focus:ring-2 focus:ring-brand-teal cursor-pointer">
+              <option value="recommended">Sort: Recommended</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating-desc">Top Rated (4.8+)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Listings Grid -->
+        <div id="listings-grid" class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          <!-- Cards dynamically injected by JavaScript -->
+        </div>
+
+        <!-- Empty State (Hidden by default) -->
+        <div id="empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-stone-200 mt-8 px-4">
+          <div class="w-16 h-16 rounded-full bg-stone-100 text-brand-teal flex items-center justify-center mx-auto mb-4 text-2xl">
+            <i class="fa-solid fa-compass"></i>
+          </div>
+          <h3 class="font-serif text-2xl font-bold text-stone-800">No exact matches found</h3>
+          <p class="text-stone-500 mt-2 max-w-md mx-auto">Try clearing your destination or category filters, or let our international concierge craft a custom itinerary for you.</p>
+          <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold text-sm transition-colors">
+              Reset All Filters
+            </button>
+            <button onclick="navigateTo('booking')" class="px-5 py-2.5 rounded-xl bg-brand-terracotta hover:bg-brand-terracottaHover text-white font-semibold text-sm transition-colors">
+              Request Custom Destination
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- International Concierge Banner CTA -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-14">
+        <div class="rounded-3xl bg-brand-teal text-white p-8 sm:p-12 relative overflow-hidden shadow-xl">
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div class="max-w-2xl">
+              <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
+                International Travel Desk
+              </span>
+              <h2 class="font-serif text-2xl sm:text-4xl font-bold leading-tight">
+                Planning a multi-country tour or custom international trip?
+              </h2>
+              <p class="mt-3 text-stone-200 text-sm sm:text-base leading-relaxed">
+                Our global travel specialists arrange visa-friendly itineraries, airport transfers, private guides, and verified accommodations across 65+ countries.
+              </p>
+            </div>
+            <div class="shrink-0">
+              <button onclick="navigateTo('booking')" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-brand-terracotta hover:bg-brand-terracottaHover text-white font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2.5">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Open Booking & Contact Form</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- VIEW 3: DEDICATED INTERNATIONAL BOOKING & CONTACT PAGE     -->
+    <!-- ========================================================== -->
+    <section id="view-booking" class="hidden py-10 sm:py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Breadcrumb / Back Link -->
+        <div class="mb-6">
+          <button onclick="navigateTo('explore')" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-teal hover:text-brand-terracotta transition-colors">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Stays & Price Comparison</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <!-- Left Column: International Concierge Info & Trust Signals -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="bg-brand-teal text-white rounded-3xl p-7 sm:p-9 shadow-xl">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-amber-300 text-xs font-bold uppercase tracking-wider mb-4">
+                <i class="fa-solid fa-earth-americas"></i> International Client Desk
+              </span>
+              <h1 class="font-serif text-3xl sm:text-4xl font-bold leading-tight">
+                Book Your Next International Journey
+              </h1>
+              <p class="mt-3 text-stone-200 text-sm sm:text-base leading-relaxed">
+                Whether you are traveling from North America, Europe, Asia, the Middle East, or Africa—tell us your destination country and our travel advisors will send a tailored itinerary & locked-in price comparison within 2 hours.
+              </p>
+
+              <div class="mt-7 space-y-4 border-t border-white/15 pt-6 text-sm">
+                <div class="flex items-start gap-3.5">
+                  <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0 text-amber-300">
+                    <i class="fa-solid fa-shield-halved"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-white">Best Price Guarantee</h3>
+                    <p class="text-stone-300 text-xs mt-0.5">We match or beat Airbnb, Booking.com, and Expedia rates with zero hidden agency fees.</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3.5">
+                  <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0 text-amber-300">
+                    <i class="fa-solid fa-headset"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-white">24/7 Multilingual Support</h3>
+                    <p class="text-stone-300 text-xs mt-0.5">Dedicated WhatsApp, phone, and email concierge in English, French, Spanish, German & Japanese.</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3.5">
+                  <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0 text-amber-300">
+                    <i class="fa-solid fa-passport"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-white">Flexible International Rescheduling</h3>
+                    <p class="text-stone-300 text-xs mt-0.5">Free date changes up to 7 days prior to departure on 95% of partner stays and tours.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Direct Global Contact Details -->
+              <div class="mt-7 pt-6 border-t border-white/15 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-stone-200">
+                <div>
+                  <span class="block text-stone-400 uppercase font-bold">Global Desk Email</span>
+                  <span class="font-semibold text-white">concierge@terravista.travel</span>
+                </div>
+                <div>
+                  <span class="block text-stone-400 uppercase font-bold">24/7 International Line</span>
+                  <span class="font-semibold text-white">+1 (800) 555-0194</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Submitted Inquiries History Box -->
+            <div class="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-serif text-lg font-bold text-stone-800">
+                  <i class="fa-solid fa-clock-rotate-left text-brand-teal mr-2"></i>Your Recent Inquiries
+                </h3>
+                <span id="inquiry-count-badge" class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 text-xs font-bold">0</span>
+              </div>
+              <div id="inquiries-history-list" class="space-y-3 text-sm">
+                <p class="text-stone-500 text-xs">No booking inquiries submitted yet. Complete the form to generate an instant booking reference.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Booking & International Inquiry Form -->
+          <div class="lg:col-span-7">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-stone-200/90">
+              <div class="border-b border-stone-100 pb-5 mb-6">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900">Traveler & Destination Details</h2>
+                <p class="text-stone-500 text-sm mt-1">Fields marked with <span class="text-brand-terracotta font-bold">*</span> are required for international booking confirmation.</p>
+              </div>
+
+              <!-- Pre-selected Listing Banner (Shown if user clicked "Reserve" from a card) -->
+              <div id="selected-package-banner" class="hidden mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-brand-terracotta text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-suitcase-rolling"></i>
+                  </div>
+                  <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-brand-terracotta block">Selected Package / Stay</span>
+                    <p id="selected-package-title" class="text-sm font-bold text-stone-900"></p>
+                  </div>
+                </div>
+                <button type="button" onclick="clearSelectedPackage()" class="text-xs font-semibold text-stone-500 hover:text-stone-800 underline">
+                  Clear
+                </button>
+              </div>
+
+              <!-- Booking Form -->
+              <form id="booking-form" onsubmit="handleBookingSubmit(event)" novalidate class="space-y-5">
+                <!-- 1. Full Name -->
+                <div>
+                  <label for="input-fullname" class="block text-sm font-bold text-stone-800 mb-1.5">
+                    Full Name (as on Passport) <span class="text-brand-terracotta">*</span>
+                  </label>
+                  <div class="relative">
+                    <i class="fa-regular fa-user absolute left-4 top-1/2 -translate-y-1/2 text-stone-400"></i>
+                    <input
+                      type="text"
+                      id="input-fullname"
+                      name="fullname"
+                      required
+                      placeholder="e.g., Elena Rostova or David Kimani"
+                      class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-900 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal focus:border-transparent transition-all"
+                    />
+                  </div>
+                  <p id="error-fullname" class="hidden text-xs text-red-600 font-semibold mt-1">Please enter your full name.</p>
+                </div>
+
+                <!-- 2. Email Address -->
+                <div>
+                  <label for="input-email" class="block text-sm font-bold text-stone-800 mb-1.5">
+                    Email Address <span class="text-brand-terracotta">*</span>
+                  </label>
+                  <div class="relative">
+                    <i class="fa-regular fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-stone-400"></i>
+                    <input
+                      type="email"
+                      id="input-email"
+                      name="email"
+                      required
+                      placeholder="you@example.com"
+                      class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-900 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal focus:border-transparent transition-all"
+                    />
+                  </div>
+                  <p id="error-email" class="hidden text-xs text-red-600 font-semibold mt-1">Please enter a valid international email address.</p>
+                </div>
+
+                <!-- 3. Phone Number with Country Code -->
+                <div>
+                  <label for="input-phone" class="block text-sm font-bold text-stone-800 mb-1.5">
+                    Phone / WhatsApp Number <span class="text-brand-terracotta">*</span>
+                  </label>
+                  <div class="flex gap-2">
+                    <select id="input-country-code" aria-label="Country Dialing Code"
+                      class="w-32 sm:w-36 shrink-0 px-3 py-3.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-900 text-sm font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                      <option value="+1">🇺🇸 +1 (US/CA)</option>
+                      <option value="+44">🇬🇧 +44 (UK)</option>
+                      <option value="+254">🇰🇪 +254 (KE)</option>
+                      <option value="+49">🇩🇪 +49 (DE)</option>
+                      <option value="+33">🇫🇷 +33 (FR)</option>
+                      <option value="+971">🇦🇪 +971 (UAE)</option>
+                      <option value="+81">🇯🇵 +81 (JP)</option>
+                      <option value="+61">🇦🇺 +61 (AU)</option>
+                      <option value="+27">🇿🇦 +27 (ZA)</option>
+                      <option value="+91">🇮🇳 +91 (IN)</option>
+                      <option value="+55">🇧🇷 +55 (BR)</option>
+                    </select>
+                    <div class="relative flex-grow">
+                      <i class="fa-solid fa-phone absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+                      <input
+                        type="tel"
+                        id="input-phone"
+                        name="phone"
+                        required
+                        placeholder="712 345 678"
+                        class="w-full pl-10 pr-4 py-3.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-900 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal focus:border-transparent transition-all"
+                      />
+                    </div>
+                  </div>
+                  <p id="error-phone" class="hidden text-xs text-red-600 font-semibold mt-1">Please enter a valid phone number.</p>
+                </div>
+
+                <!-- 4. Place of Destination / Country of Visit -->
+                <div>
+                  <label for="input-destination" class="block text-sm font-bold text-stone-800 mb-1.5">
+                    Place of Destination / Country of Visit <span class="text-brand-terracotta">*</span>
+                  </label>
+                  <div class="relative">
+                    <i class="fa-solid fa-earth-africa absolute left-4 top-1/2 -translate-y-1/2 text-stone-400"></i>
+                    <input
+                      type="text"
+                      id="input-destination"
+                      name="destination"
+                      list="countries-datalist"
+                      required
+                      placeholder="Select or type any country / city (e.g., Kenya, Japan, Italy, Switzerland...)"
+                      class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-900 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal focus:border-transparent transition-all"
+                    />
+                    <datalist id="countries-datalist">
+                      <option value="Kenya — Maasai Mara & Diani Beach"></option>
+                      <option value="Japan — Kyoto, Tokyo & Mount Fuji"></option>
+                      <option value="Italy — Amalfi Coast, Rome & Tuscany"></option>
+                      <option value="Switzerland — Zermatt & Swiss Alps"></option>
+                      <option value="Maldives — Baa Atoll Overwater Villas"></option>
+                      <option value="Costa Rica — Arenal Volcano & Guanacaste"></option>
+                      <option value="Morocco — Marrakech & Sahara Desert"></option>
+                      <option value="Iceland — Reykjavik & Golden Circle"></option>
+                      <option value="Tanzania — Serengeti & Zanzibar"></option>
+                      <option value="France — Paris & French Riviera"></option>
+                      <option value="Greece — Santorini & Crete"></option>
+                      <option value="United Arab Emirates — Dubai & Abu Dhabi"></option>
+                      <option value="Thailand — Phuket & Chiang Mai"></option>
+                      <option value="Peru — Cusco & Machu Picchu"></option>
+                    </datalist>
+                  </div>
+                  <!-- Quick Destination Chips -->
+                  <div class="flex flex-wrap gap-1.5 mt-2">
+                    <span class="text-[11px] text-stone-400 font-medium mr-1 self-center">Popular:</span>
+                    <button type="button" onclick="setBookingDestination('Kenya — Maasai Mara & Diani Beach')" class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-brand-teal hover:text-white text-stone-700 font-medium transition-colors">Kenya</button>
+                    <button type="button" onclick="setBookingDestination('Japan — Kyoto & Tokyo')" class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-brand-teal hover:text-white text-stone-700 font-medium transition-colors">Japan</button>
+                    <button type="button" onclick="setBookingDestination('Italy — Amalfi Coast & Tuscany')" class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-brand-teal hover:text-white text-stone-700 font-medium transition-colors">Italy</button>
+                    <button type="button" onclick="setBookingDestination('Switzerland — Zermatt Alps')" class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-brand-teal hover:text-white text-stone-700 font-medium transition-colors">Switzerland</button>
+                    <button type="button" onclick="setBookingDestination('Maldives — Overwater Resort')" class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-brand-teal hover:text-white text-stone-700 font-medium transition-colors">Maldives</button>
+                  </div>
+                  <p id="error-destination" class="hidden text-xs text-red-600 font-semibold mt-1">Please specify the destination or country you wish to visit.</p>
+                </div>
+
+                <!-- Optional Travel Preferences Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                  <div>
+                    <label for="input-travel-date" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                      Preferred Arrival Date
+                    </label>
+                    <input
+                      type="date"
+                      id="input-travel-date"
+                      name="travelDate"
+                      class="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 text-stone-900 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal"
+                    />
+                  </div>
+                  <div>
+                    <label for="input-travelers" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                      Number of Travelers
+                    </label>
+                    <select id="input-travelers" name="travelers"
+                      class="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 text-stone-900 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                      <option value="1 Solo Traveler">1 Solo Traveler</option>
+                      <option value="2 Adults (Couple)" selected>2 Adults (Couple)</option>
+                      <option value="3-4 Guests (Family)">3–4 Guests (Family)</option>
+                      <option value="5+ Guests (Group Tour)">5+ Guests (Group Tour)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Special Requests -->
+                <div>
+                  <label for="input-notes" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                    Trip Style & Special Requests (Optional)
+                  </label>
+                  <textarea
+                    id="input-notes"
+                    name="notes"
+                    rows="3"
+                    placeholder="Tell us about preferred accommodation type (villa, safari lodge, hotel), airport pickup, or guided tour interests..."
+                    class="w-full px-4 py-3 rounded-xl bg-stone-50 border border-stone-200 text-stone-900 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal"
+                  ></textarea>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full py-4 px-6 rounded-2xl bg-brand-terracotta hover:bg-brand-terracottaHover text-white font-bold text-base shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2.5">
+                  <i class="fa-solid fa-check-circle"></i>
+                  <span>Submit International Booking Request</span>
+                </button>
+              </form>
+
+              <!-- Booking Confirmation Receipt Card (Shown after successful submission) -->
+              <div id="booking-confirmation" class="hidden mt-6 p-6 sm:p-8 rounded-2xl bg-emerald-50 border-2 border-emerald-200">
+                <div class="flex items-center gap-3 mb-4">
+                  <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow">
+                    <i class="fa-solid fa-check"></i>
+                  </div>
+                  <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Inquiry Confirmed</span>
+                    <h3 class="font-serif text-2xl font-bold text-stone-900">We've Received Your Request!</h3>
+                  </div>
+                </div>
+                <p class="text-sm text-stone-700 leading-relaxed">
+                  Thank you, <strong id="conf-name"></strong>. Your international travel concierge has received your inquiry and will contact you shortly via email and phone with curated rates and availability.
+                </p>
+
+                <div class="mt-5 bg-white rounded-xl p-4 border border-emerald-200/80 space-y-2 text-sm">
+                  <div class="flex justify-between py-1 border-b border-stone-100">
+                    <span class="text-stone-500">Booking Reference:</span>
+                    <span id="conf-ref" class="font-mono font-bold text-brand-teal"></span>
+                  </div>
+                  <div class="flex justify-between py-1 border-b border-stone-100">
+                    <span class="text-stone-500">Destination / Country:</span>
+                    <span id="conf-dest" class="font-bold text-stone-900 text-right"></span>
+                  </div>
+                  <div class="flex justify-between py-1 border-b border-stone-100">
+                    <span class="text-stone-500">Contact Email:</span>
+                    <span id="conf-email" class="font-semibold text-stone-800"></span>
+                  </div>
+                  <div class="flex justify-between py-1">
+                    <span class="text-stone-500">Phone / WhatsApp:</span>
+                    <span id="conf-phone" class="font-semibold text-stone-800"></span>
+                  </div>
+                </div>
+
+                <div class="mt-6 flex flex-wrap gap-3">
+                  <button type="button" onclick="resetBookingForm()" class="px-5 py-2.5 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white font-semibold text-sm transition-colors">
+                    Submit Another Destination
+                  </button>
+                  <button type="button" onclick="navigateTo('explore')" class="px-5 py-2.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-stone-800 font-semibold text-sm transition-colors">
+                    Continue Browsing Stays
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-brand-tealDark text-stone-300 mt-auto border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-9 h-9 rounded-xl bg-brand-terracotta flex items-center justify-center text-white">
+              <i class="fa-solid fa-compass text-lg"></i>
+            </div>
+            <span class="font-serif text-2xl font-bold text-white">TerraVista</span>
+          </div>
+          <p class="text-sm text-stone-300 max-w-md leading-relaxed">
+            Your global accommodation aggregator and international tour concierge. Compare verified stays across Booking.com, Airbnb, Expedia, and local boutique hosts worldwide.
+          </p>
+        </div>
+        <div>
+          <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-3">Top Destinations</h4>
+          <ul class="space-y-2 text-sm">
+            <li><button onclick="quickFilterCountry('Kenya')" class="hover:text-amber-300 transition-colors">Kenya Safari & Coast</button></li>
+            <li><button onclick="quickFilterCountry('Japan')" class="hover:text-amber-300 transition-colors">Japan Cultural Stays</button></li>
+            <li><button onclick="quickFilterCountry('Italy')" class="hover:text-amber-300 transition-colors">Italy Villas & Tours</button></li>
+            <li><button onclick="quickFilterCountry('Switzerland')" class="hover:text-amber-300 transition-colors">Switzerland Alpine Lodges</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-3">International Support</h4>
+          <ul class="space-y-2 text-sm">
+            <li><button onclick="navigateTo('booking')" class="hover:text-amber-300 transition-colors">Booking & Inquiry Page</button></li>
+            <li><button onclick="toggleWishlistDrawer(true)" class="hover:text-amber-300 transition-colors">Saved Stays Wishlist</button></li>
+            <li class="text-stone-400">concierge@terravista.travel</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-400">
+        <p>© 2026 TerraVista Global Stays & Tours. All rights reserved.</p>
+        <p>Multi-platform price comparison powered by TerraVista Metasearch.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== LISTING DETAIL & PRICE COMPARISON MODAL ==================== -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-stone-900/70 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-center">
+    <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-stone-200 my-auto animate-fadeIn">
+      <div id="detail-modal-content">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SAVED WISHLIST DRAWER ==================== -->
+  <div id="wishlist-drawer" class="fixed inset-0 z-50 hidden bg-stone-900/60 backdrop-blur-sm flex justify-end">
+    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+      <div class="p-6 border-b border-stone-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-xl font-bold text-stone-900">Saved Stays & Tours</h3>
+          <p class="text-xs text-stone-500">Compare your shortlisted international destinations</p>
+        </div>
+        <button onclick="toggleWishlistDrawer(false)" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-700">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="wishlist-items" class="flex-grow overflow-y-auto p-6 space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="p-6 border-t border-stone-200 bg-stone-50">
+        <button onclick="toggleWishlistDrawer(false); navigateTo('booking')" class="w-full py-3.5 rounded-xl bg-brand-terracotta hover:bg-brand-terracottaHover text-white font-bold text-sm shadow transition-colors">
+          Inquire About Saved Trips
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-stone-900 text-white px-5 py-3.5 rounded-2xl shadow-xl text-sm font-semibold flex items-center gap-2.5">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-message">Action completed</span>
+  </div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // 1. CURRENCY RATES & SYMBOLS
+    const CURRENCIES = {
+      USD: { symbol: '$', rate: 1, label: 'USD' },
+      EUR: { symbol: '€', rate: 0.92, label: 'EUR' },
+      GBP: { symbol: '£', rate: 0.79, label: 'GBP' },
+      KES: { symbol: 'KSh ', rate: 129, label: 'KES' }
+    };
+    let currentCurrency = 'USD';
+
+    // 2. CURATED GLOBAL STAYS & TOURS DATASET (With Multi-Platform Price Comparison)
+    const LISTINGS = [
+      {
+        id: 'ke-mara-1',
+        title: 'Olare Mara Kempinski Luxury Tented Camp',
+        country: 'Kenya',
+        location: 'Maasai Mara Conservancy, Kenya',
+        category: 'Safari Lodges',
+        rating: 4.96,
+        reviews: 342,
+        durationLabel: 'per night • All-Inclusive Safari',
+        image: 'https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=900&q=80',
+        highlights: ['Private Game Drives', 'Bush Breakfasts', 'Airstrip Transfers', 'Eco-Luxury Tent'],
+        description: 'Set along the Ntiakitiak River in the private Olare Motorogi Conservancy, experience front-row Big Five wildlife viewing with private 4x4 safari vehicles and gourmet dining under the stars.',
+        prices: [
+          { platform: 'TerraVista Direct', price: 640, best: true },
+          { platform: 'Booking.com', price: 715, best: false },
+          { platform: 'Expedia', price: 730, best: false }
+        ]
+      },
+      {
+        id: 'jp-kyoto-2',
+        title: 'Arashiyama Bamboo Sanctuary Ryokan',
+        country: 'Japan',
+        location: 'Kyoto, Japan',
+        category: 'Boutique Hotels',
+        rating: 4.92,
+        reviews: 518,
+        durationLabel: 'per night • Kaiseki Breakfast',
+        image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80',
+        highlights: ['Private Onsen Bath', 'Tea Ceremony', 'Zen Garden View', 'Tatami Suite'],
+        description: 'Authentic cedar-wood Kyoto ryokan steps from the Arashiyama Bamboo Grove. Unwind in private mineral hot springs after guided temple walks with a local cultural historian.',
+        prices: [
+          { platform: 'Airbnb Luxe', price: 410, best: false },
+          { platform: 'TerraVista Direct', price: 365, best: true },
+          { platform: 'Booking.com', price: 395, best: false }
+        ]
+      },
+      {
+        id: 'it-amalfi-3',
+        title: 'Villa Limone Cliffside Infinity Retreat',
+        country: 'Italy',
+        location: 'Positano, Amalfi Coast, Italy',
+        category: 'Luxury Villas',
+        rating: 4.95,
+        reviews: 289,
+        durationLabel: 'per night • Sleeps up to 6',
+        image: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=900&q=80',
+        highlights: ['Sea-View Infinity Pool', 'Private Chef Option', 'Lemon Grove Terrace', 'Boat Charter Pier'],
+        description: 'Perched high above the Tyrrhenian Sea in Positano, this sun-drenched Mediterranean villa features panoramic coastal terraces, hand-painted Vietri tiles, and private boat excursion access.',
+        prices: [
+          { platform: 'Airbnb', price: 540, best: false },
+          { platform: 'Expedia', price: 560, best: false },
+          { platform: 'TerraVista Direct', price: 485, best: true }
+        ]
+      },
+      {
+        id: 'ch-zermatt-4',
+        title: 'Matterhorn Peak Timber Chalet',
+        country: 'Switzerland',
+        location: 'Zermatt, Valais, Switzerland',
+        category: 'Cozy Cabins',
+        rating: 4.94,
+        reviews: 412,
+        durationLabel: 'per night • Ski-in / Ski-out',
+        image: 'https://images.unsplash.com/photo-1502784444187-359ac186c5bb?auto=format&fit=crop&w=900&q=80',
+        highlights: ['Matterhorn Balcony', 'Finnish Sauna', 'Wood Fireplace', 'Glacier Express Access'],
+        description: 'Warm larch-wood alpine chalet offering uninterrupted views of the Matterhorn peak. Includes heated ski room, panoramic cedar sauna, and complimentary electric village taxi pickup.',
+        prices: [
+          { platform: 'Booking.com', price: 460, best: false },
+          { platform: 'TerraVista Direct', price: 420, best: true },
+          { platform: 'Airbnb', price: 445, best: false }
+        ]
+      },
+      {
+        id: 'mv-baa-5',
+        title: 'Baa Atoll Overwater Coral Lagoon Villa',
+        country: 'Maldives',
+        location: 'Baa Atoll UNESCO Reserve, Maldives',
+        category: 'Luxury Villas',
+        rating: 4.98,
+        reviews: 604,
+        durationLabel: 'per night • Half-Board & Seaplane',
+        image: 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=900&q=80',
+        highlights: ['Direct Reef Ladder', 'Glass Floor Lounge', 'Sunset Plunge Pool', 'Manta Ray Snorkeling'],
+        description: 'Step directly from your private sundeck into crystal-clear turquoise waters teeming with sea turtles and manta rays inside the Baa Atoll UNESCO Biosphere Reserve.',
+        prices: [
+          { platform: 'Expedia', price: 890, best: false },
+          { platform: 'Booking.com', price: 850, best: false },
+          { platform: 'TerraVista Direct', price: 780, best: true }
+        ]
+      },
+      {
+        id: 'cr-arenal-6',
+        title: '7-Day Costa Rica Cloud Forest & Volcano Tour',
+        country: 'Costa Rica',
+        location: 'La Fortuna & Monteverde, Costa Rica',
+        category: 'Guided Tours',
+        rating: 4.91,
+        reviews: 237,
+        durationLabel: 'per person • 7-Day Guided Package',
+        image: 'https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?auto=format&fit=crop&w=900&q=80',
+        highlights: ['All Boutique Stays', 'Hanging Bridges Hike', 'Thermal Hot Springs', 'Bilingual Naturalist'],
+        description: 'An all-inclusive 7-day small-group or private expedition through Arenal Volcano, Monteverde Cloud Forest zip-lines, wildlife night walks, and Pacific coast beaches.',
+        prices: [
+          { platform: 'TerraVista Direct', price: 1190, best: true },
+          { platform: 'Expedia', price: 1340, best: false },
+          { platform: 'Viator / Partner', price: 1295, best: false }
+        ]
+      },
+      {
+        id: 'ma-marrakech-7',
+        title: 'Riad Palais Dar Zellige & Sahara Expedition',
+        country: 'Morocco',
+        location: 'Marrakech Medina & Merzouga, Morocco',
+        category: 'Guided Tours',
+        rating: 4.89,
+        reviews: 315,
+        durationLabel: 'per person • 5-Day Riad + Desert',
+        image: 'https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=900&q=80',
+        highlights: ['Courtyard Riad Stay', 'Atlas Mountains Drive', 'Luxury Sahara Camp', 'Camel Sunset Trek'],
+        description: 'Combine three nights in a restored 18th-century Marrakech courtyard riad with a private 4x4 journey across the High Atlas Mountains to a luxury Berber camp in Erg Chebbi.',
+        prices: [
+          { platform: 'Airbnb Experiences', price: 690, best: false },
+          { platform: 'TerraVista Direct', price: 595, best: true },
+          { platform: 'Booking.com', price: 650, best: false }
+        ]
+      },
+      {
+        id: 'is-iceland-8',
+        title: 'Golden Circle Aurora Glass Lodge',
+        country: 'Iceland',
+        location: 'Hella, South Coast, Iceland',
+        category: 'Cozy Cabins',
+        rating: 4.97,
+        reviews: 478,
+        durationLabel: 'per night • Northern Lights View',
+        image: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=900&q=80',
+        highlights: ['Heated Glass Roof', 'Private Geothermal Tub', 'Aurora Wake-Up Alert', 'Kitchenette'],
+        description: 'Watch the Northern Lights dance overhead from your king-sized bed beneath a panoramic heated glass ceiling, complete with a private geothermal hot tub surrounded by lava fields.',
+        prices: [
+          { platform: 'Booking.com', price: 520, best: false },
+          { platform: 'Airbnb', price: 495, best: false },
+          { platform: 'TerraVista Direct', price: 449, best: true }
+        ]
+      }
+    ];
+
+    // 3. STATE MANAGEMENT
+    let selectedCategory = 'ALL';
+    let wishlistIds = new Set();
+    let submittedInquiries = [];
+
+    // 4. FORMAT PRICE HELPER
+    function formatPrice(usdAmount) {
+      const curr = CURRENCIES[currentCurrency];
+      const converted = Math.round(usdAmount * curr.rate);
+      return `${curr.symbol}${converted.toLocaleString()}`;
+    }
+
+    function getLowestPrice(item) {
+      return Math.min(...item.prices.map(p => p.price));
+    }
+
+    // 5. NAVIGATION CONTROLLER (SPA Views)
+    function navigateTo(view) {
+      const exploreSection = document.getElementById('view-explore');
+      const bookingSection = document.getElementById('view-booking');
+
+      // Reset nav pill active states
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-brand-teal', 'shadow-sm');
+        btn.classList.add('text-stone-600');
+      });
+
+      if (view === 'booking') {
+        exploreSection.classList.add('hidden');
+        bookingSection.classList.remove('hidden');
+        const btn = document.getElementById('nav-booking');
+        if (btn) {
+          btn.classList.add('bg-white', 'text-brand-teal', 'shadow-sm');
+          btn.classList.remove('text-stone-600');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        bookingSection.classList.add('hidden');
+        exploreSection.classList.remove('hidden');
+
+        if (view === 'tours') {
+          selectCategory('Guided Tours');
+          const btn = document.getElementById('nav-tours');
+          if (btn) {
+            btn.classList.add('bg-white', 'text-brand-teal', 'shadow-sm');
+            btn.classList.remove('text-stone-600');
+          }
+          scrollToResults();
+        } else {
+          const btn = document.getElementById('nav-explore');
+          if (btn) {
+            btn.classList.add('bg-white', 'text-brand-teal', 'shadow-sm');
+            btn.classList.remove('text-stone-600');
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    function scrollToResults() {
+      const el = document.getElementById('results-anchor');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 6. FILTERING, SORTING & RENDERING LISTINGS
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.classList.remove('bg-white', 'text-stone-700', 'border', 'border-stone-200');
+          btn.classList.add('bg-brand-teal', 'text-white', 'shadow-sm');
+        } else {
+          btn.classList.add('bg-white', 'text-stone-700', 'border', 'border-stone-200');
+          btn.classList.remove('bg-brand-teal', 'text-white', 'shadow-sm');
+        }
+      });
+      applyFilters();
+    }
+
+    function quickFilterCountry(country) {
+      navigateTo('explore');
+      document.getElementById('search-destination').value = country;
+      selectCategory('ALL');
+      scrollToResults();
+    }
+
+    function resetFilters() {
+      document.getElementById('search-destination').value = 'ALL';
+      document.getElementById('sort-select').value = 'recommended';
+      selectCategory('ALL');
+    }
+
+    function changeCurrency(newCurr) {
+      currentCurrency = newCurr;
+      applyFilters();
+      renderWishlist();
+      showToast(`Currency updated to ${newCurr}`);
+    }
+
+    function applyFilters() {
+      const destFilter = document.getElementById('search-destination').value;
+      const sortBy = document.getElementById('sort-select').value;
+
+      let filtered = LISTINGS.filter(item => {
+        const matchDest = destFilter === 'ALL' || item.country === destFilter;
+        const matchCat = selectedCategory === 'ALL' || item.category === selectedCategory;
+        return matchDest && matchCat;
+      });
+
+      if (sortBy === 'price-asc') {
+        filtered.sort((a, b) => getLowestPrice(a) - getLowestPrice(b));
+      } else if (sortBy === 'price-desc') {
+        filtered.sort((a, b) => getLowestPrice(b) - getLowestPrice(a));
+      } else if (sortBy === 'rating-desc') {
+        filtered.sort((a, b) => b.rating - a.rating);
+      }
+
+      renderListings(filtered);
+    }
+
+    function renderListings(items) {
+      const grid = document.getElementById('listings-grid');
+      const emptyState = document.getElementById('empty-state');
+      const countLabel = document.getElementById('results-count');
+
+      countLabel.textContent = `Showing ${items.length} ${items.length === 1 ? 'stay/tour' : 'stays & tours'}`;
+
+      if (items.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = items.map(item => {
+        const isSaved = wishlistIds.has(item.id);
+        const lowestPrice = getLowestPrice(item);
+        const highestPrice = Math.max(...item.prices.map(p => p.price));
+        const savings = highestPrice - lowestPrice;
+
+        // Sort platform rows so lowest deal appears prominently
+        const sortedPrices = [...item.prices].sort((a, b) => a.price - b.price);
+
+        return `
+          <article class="bg-white rounded-3xl overflow-hidden border border-stone-200/90 shadow-sm card-hover flex flex-col">
+            <!-- Image Header -->
+            <div class="relative h-60 overflow-hidden bg-stone-200 group cursor-pointer" onclick="openListingModal('${item.id}')">
+              <img
+                src="${item.image}"
+                onerror="this.src='https://placehold.co/800x600/0F4C5C/FFFFFF?text=${encodeURIComponent(item.country)}'"
+                alt="${item.title}"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
+
+              <!-- Category & Country Badges -->
+              <div class="absolute top-3.5 left-3.5 flex flex-wrap gap-1.5">
+                <span class="px-3 py-1 rounded-full bg-white/95 backdrop-blur-sm text-brand-teal text-xs font-bold shadow-sm">
+                  ${item.country}
+                </span>
+                <span class="px-3 py-1 rounded-full bg-stone-900/75 backdrop-blur-sm text-white text-xs font-semibold">
+                  ${item.category}
+                </span>
+              </div>
+
+              <!-- Wishlist Heart Button -->
+              <button
+                onclick="event.stopPropagation(); toggleWishlist('${item.id}')"
+                aria-label="Save to wishlist"
+                class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow transition-transform active:scale-90"
+              >
+                <i class="${isSaved ? 'fa-solid fa-heart text-red-500' : 'fa-regular fa-heart text-stone-700'} text-base"></i>
+              </button>
+
+              <!-- Savings Pill -->
+              ${savings > 0 ? `
+                <div class="absolute bottom-3 left-3.5 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold shadow">
+                  Save up to ${formatPrice(savings)} vs other sites
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-5 flex-grow flex flex-col justify-between">
+              <div>
+                <!-- Location & Rating -->
+                <div class="flex items-center justify-between gap-2 text-xs text-stone-500 mb-1.5">
+                  <span class="truncate font-medium"><i class="fa-solid fa-location-dot text-brand-terracotta mr-1"></i>${item.location}</span>
+                  <span class="shrink-0 font-bold text-stone-800 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-lg">
+                    <i class="fa-solid fa-star text-amber-500 mr-1"></i>${item.rating} <span class="font-normal text-stone-500">(${item.reviews})</span>
+                  </span>
+                </div>
+
+                <!-- Title -->
+                <h3 onclick="openListingModal('${item.id}')" class="font-serif text-xl font-bold text-stone-900 hover:text-brand-teal cursor-pointer leading-snug line-clamp-2">
+                  ${item.title}
+                </h3>
+
+                <!-- Highlights Pills -->
+                <div class="flex flex-wrap gap-1.5 mt-3">
+                  ${item.highlights.slice(0, 3).map(h => `
+                    <span class="text-[11px] font-medium px-2.5 py-1 rounded-md bg-stone-100 text-stone-600">${h}</span>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Multi-Platform Price Comparison Box (Trivago / CozyCozy style) -->
+              <div class="mt-5 pt-4 border-t border-stone-100">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-2 flex items-center justify-between">
+                  <span>Price Comparison</span>
+                  <span>${item.durationLabel}</span>
+                </div>
+                <div class="space-y-1.5">
+                  ${sortedPrices.map((p, idx) => `
+                    <div class="flex items-center justify-between px-3 py-1.5 rounded-xl text-xs ${idx === 0 ? 'bg-emerald-50/90 border border-emerald-200 font-bold text-stone-900' : 'bg-stone-50 text-stone-500'}">
+                      <span class="flex items-center gap-1.5">
+                        ${idx === 0 ? '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>' : ''}
+                        ${p.platform}
+                      </span>
+                      <span class="${idx === 0 ? 'text-emerald-700 text-sm font-extrabold' : 'line-through'}">
+                        ${formatPrice(p.price)}
+                      </span>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="mt-4 grid grid-cols-2 gap-2.5">
+                  <button onclick="openListingModal('${item.id}')" class="py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs sm:text-sm transition-colors">
+                    View Details
+                  </button>
+                  <button onclick="bookListing('${item.id}')" class="py-2.5 px-3 rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white font-bold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-1.5">
+                    <span>Book Deal</span>
+                    <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // 7. LISTING DETAIL MODAL
+    function openListingModal(id) {
+      const item = LISTINGS.find(l => l.id === id);
+      if (!item) return;
+
+      const sortedPrices = [...item.prices].sort((a, b) => a.price - b.price);
+      const modalContent = document.getElementById('detail-modal-content');
+
+      modalContent.innerHTML = `
+        <div class="relative h-64 sm:h-80 bg-stone-200">
+          <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover" />
+          <button onclick="closeListingModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-stone-800 flex items-center justify-center shadow-lg">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+          <div class="absolute bottom-4 left-6 flex gap-2">
+            <span class="px-3.5 py-1 rounded-full bg-brand-teal text-white text-xs font-bold shadow">${item.country}</span>
+            <span class="px-3.5 py-1 rounded-full bg-white/95 text-stone-800 text-xs font-bold shadow">${item.category}</span>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-brand-terracotta mb-1">${item.location}</p>
+              <h2 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900">${item.title}</h2>
+            </div>
+            <div class="px-3.5 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-right">
+              <div class="text-sm font-extrabold text-stone-900"><i class="fa-solid fa-star text-amber-500 mr-1"></i>${item.rating} / 5.0</div>
+              <div class="text-[11px] text-stone-500">${item.reviews} verified global reviews</div>
+            </div>
+          </div>
+
+          <p class="mt-4 text-stone-600 text-sm sm:text-base leading-relaxed">
+            ${item.description}
+          </p>
+
+          <!-- Included Amenities / Highlights -->
+          <div class="mt-6">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2.5">Included Highlights & Amenities</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${item.highlights.map(h => `
+                <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200/70 text-xs font-semibold text-stone-700 flex items-center gap-2">
+                  <i class="fa-solid fa-circle-check text-brand-teal"></i>
+                  <span>${h}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Full Platform Rate Breakdown -->
+          <div class="mt-6 bg-stone-50 rounded-2xl p-4 sm:p-5 border border-stone-200">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="font-bold text-sm text-stone-900">Live Aggregator Price Comparison</h4>
+              <span class="text-xs text-stone-500">${item.durationLabel}</span>
+            </div>
+            <div class="space-y-2">
+              ${sortedPrices.map((p, idx) => `
+                <div class="flex items-center justify-between p-3 rounded-xl ${idx === 0 ? 'bg-white border-2 border-emerald-500 shadow-sm' : 'bg-white/60 border border-stone-200'}">
+                  <div class="flex items-center gap-2.5">
+                    <span class="font-bold text-sm text-stone-800">${p.platform}</span>
+                    ${idx === 0 ? '<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">Lowest Deal</span>' : ''}
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="font-extrabold text-base ${idx === 0 ? 'text-emerald-700' : 'text-stone-500'}">${formatPrice(p.price)}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Modal Footer Actions -->
+          <div class="mt-7 flex flex-col sm:flex-row gap-3">
+            <button onclick="closeListingModal(); bookListing('${item.id}')" class="flex-grow py-3.5 px-6 rounded-2xl bg-brand-terracotta hover:bg-brand-terracottaHover text-white font-bold text-sm sm:text-base shadow-lg transition-all flex items-center justify-center gap-2">
+              <i class="fa-solid fa-calendar-check"></i>
+              <span>Reserve & Inquire for ${item.country}</span>
+            </button>
+            <button onclick="toggleWishlist('${item.id}'); openListingModal('${item.id}')" class="py-3.5 px-5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-sm transition-colors">
+              <i class="${wishlistIds.has(item.id) ? 'fa-solid fa-heart text-red-500' : 'fa-regular fa-heart'} mr-1.5"></i>
+              ${wishlistIds.has(item.id) ? 'Saved' : 'Save'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function closeListingModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    // Close modal when clicking backdrop
+    document.getElementById('detail-modal').addEventListener('click', function (e) {
+      if (e.target === this) closeListingModal();
+    });
+
+    // 8. WISHLIST MANAGEMENT
+    function toggleWishlist(id) {
+      if (wishlistIds.has(id)) {
+        wishlistIds.delete(id);
+        showToast('Removed from saved wishlist');
+      } else {
+        wishlistIds.add(id);
+        showToast('Saved to your travel wishlist');
+      }
+      updateWishlistBadge();
+      applyFilters();
+      renderWishlist();
+    }
+
+    function updateWishlistBadge() {
+      const badge = document.getElementById('wishlist-badge');
+      if (wishlistIds.size > 0) {
+        badge.textContent = wishlistIds.size;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function toggleWishlistDrawer(open) {
+      const drawer = document.getElementById('wishlist-drawer');
+      if (open) {
+        renderWishlist();
+        drawer.classList.remove('hidden');
+      } else {
+        drawer.classList.add('hidden');
+      }
+    }
+
+    function renderWishlist() {
+      const container = document.getElementById('wishlist-items');
+      if (wishlistIds.size === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12">
+            <i class="fa-regular fa-heart text-4xl text-stone-300 mb-3"></i>
+            <p class="font-bold text-stone-700">Your wishlist is empty</p>
+            <p class="text-xs text-stone-500 mt-1">Tap the heart icon on any stay or international tour to save it here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const savedItems = LISTINGS.filter(l => wishlistIds.has(l.id));
+      container.innerHTML = savedItems.map(item => `
+        <div class="flex gap-3.5 p-3 rounded-2xl bg-stone-50 border border-stone-200 items-center">
+          <img src="${item.image}" alt="${item.title}" class="w-20 h-20 rounded-xl object-cover shrink-0" />
+          <div class="flex-grow min-w-0">
+            <span class="text-[11px] font-bold text-brand-teal uppercase">${item.country}</span>
+            <h4 class="font-bold text-sm text-stone-900 truncate">${item.title}</h4>
+            <p class="text-xs font-extrabold text-emerald-700 mt-1">From ${formatPrice(getLowestPrice(item))}</p>
+            <div class="flex items-center gap-3 mt-2">
+              <button onclick="toggleWishlistDrawer(false); bookListing('${item.id}')" class="text-xs font-bold text-brand-terracotta hover:underline">Book Now</button>
+              <button onclick="toggleWishlist('${item.id}')" class="text-xs text-stone-400 hover:text-red-600">Remove</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 9. BOOKING & INTERNATIONAL CONTACT PAGE LOGIC
+    function bookListing(id) {
+      const item = LISTINGS.find(l => l.id === id);
+      navigateTo('booking');
+
+      // Reset confirmation state if previously submitted
+      document.getElementById('booking-confirmation').classList.add('hidden');
+      document.getElementById('booking-form').classList.remove('hidden');
+
+      if (item) {
+        const banner = document.getElementById('selected-package-banner');
+        const titleEl = document.getElementById('selected-package-title');
+        const destInput = document.getElementById('input-destination');
+        const notesInput = document.getElementById('input-notes');
+
+        banner.classList.remove('hidden');
+        titleEl.textContent = `${item.title} (${item.country}) — Lowest Deal ${formatPrice(getLowestPrice(item))}`;
+        destInput.value = `${item.country} — ${item.location}`;
+        notesInput.value = `Interested in booking "${item.title}" at the TerraVista Direct rate (${formatPrice(getLowestPrice(item))}).`;
+      }
+    }
+
+    function clearSelectedPackage() {
+      document.getElementById('selected-package-banner').classList.add('hidden');
+      document.getElementById('selected-package-title').textContent = '';
+    }
+
+    function setBookingDestination(val) {
+      document.getElementById('input-destination').value = val;
+      document.getElementById('error-destination').classList.add('hidden');
+    }
+
+    function handleBookingSubmit(event) {
+      event.preventDefault();
+
+      const fullName = document.getElementById('input-fullname').value.trim();
+      const email = document.getElementById('input-email').value.trim();
+      const countryCode = document.getElementById('input-country-code').value;
+      const phone = document.getElementById('input-phone').value.trim();
+      const destination = document.getElementById('input-destination').value.trim();
+      const travelDate = document.getElementById('input-travel-date').value;
+      const travelers = document.getElementById('input-travelers').value;
+
+      // Validation
+      let valid = true;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (fullName.length < 2) {
+        document.getElementById('error-fullname').classList.remove('hidden');
+        valid = false;
+      } else {
+        document.getElementById('error-fullname').classList.add('hidden');
+      }
+
+      if (!emailRegex.test(email)) {
+        document.getElementById('error-email').classList.remove('hidden');
+        valid = false;
+      } else {
+        document.getElementById('error-email').classList.add('hidden');
+      }
+
+      if (phone.replace(/\D/g, '').length < 6) {
+        document.getElementById('error-phone').classList.remove('hidden');
+        valid = false;
+      } else {
+        document.getElementById('error-phone').classList.add('hidden');
+      }
+
+      if (destination.length < 2) {
+        document.getElementById('error-destination').classList.remove('hidden');
+        valid = false;
+      } else {
+        document.getElementById('error-destination').classList.add('hidden');
+      }
+
+      if (!valid) {
+        showToast('Please complete all required fields');
+        return;
+      }
+
+      // Generate Booking Reference
+      const refCode = 'TV-' + Math.floor(100000 + Math.random() * 900000);
+      const formattedPhone = `${countryCode} ${phone}`;
+
+      // Save to session inquiry history
+      const inquiryRecord = {
+        ref: refCode,
+        fullName,
+        email,
+        phone: formattedPhone,
+        destination,
+        travelDate: travelDate || 'Flexible Dates',
+        travelers
+      };
+      submittedInquiries.unshift(inquiryRecord);
+      renderInquiryHistory();
+
+      // Populate confirmation receipt
+      document.getElementById('conf-name').textContent = fullName;
+      document.getElementById('conf-ref').textContent = refCode;
+      document.getElementById('conf-dest').textContent = destination;
+      document.getElementById('conf-email').textContent = email;
+      document.getElementById('conf-phone').textContent = formattedPhone;
+
+      document.getElementById('booking-form').classList.add('hidden');
+      document.getElementById('booking-confirmation').classList.remove('hidden');
+      showToast(`Booking Inquiry ${refCode} Confirmed!`);
+    }
+
+    function resetBookingForm() {
+      document.getElementById('booking-form').reset();
+      clearSelectedPackage();
+      document.getElementById('booking-confirmation').classList.add('hidden');
+      document.getElementById('booking-form').classList.remove('hidden');
+    }
+
+    function renderInquiryHistory() {
+      const list = document.getElementById('inquiries-history-list');
+      const badge = document.getElementById('inquiry-count-badge');
+      badge.textContent = submittedInquiries.length;
+
+      if (submittedInquiries.length === 0) return;
+
+      list.innerHTML = submittedInquiries.map(inq => `
+        <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200">
+          <div class="flex items-center justify-between text-xs font-bold mb-1">
+            <span class="text-brand-teal font-mono">${inq.ref}</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Received</span>
+          </div>
+          <p class="font-bold text-stone-900 text-sm">${inq.destination}</p>
+          <p class="text-xs text-stone-500 mt-0.5">${inq.fullName} • ${inq.travelers}</p>
+        </div>
+      `).join('');
+    }
+
+    // 10. TOAST HELPER
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    // INITIALIZE ON LOAD
+    window.addEventListener('DOMContentLoaded', () => {
+      // Set default check-in date to 14 days from today
+      const futureDate = new Date();
+      futureDate.setDate(futureDate.getDate() + 14);
+      const dateStr = futureDate.toISOString().split('T')[0];
+      const searchCheckin = document.getElementById('search-checkin');
+      const bookingDate = document.getElementById('input-travel-date');
+      if (searchCheckin) searchCheckin.value = dateStr;
+      if (bookingDate) bookingDate.value = dateStr;
+
+      applyFilters();
+    });
+  </script>
+</body>
+</html>
